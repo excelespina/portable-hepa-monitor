@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>Sensor Dashboard</h1>
+
+<p class="last-update">Last update: <span id="last-update">{{ last_update or 'Waiting for data...' }}</span></p>
+
+<div class="card-grid">
+    <div class="card">
+        <h3>Temperature</h3>
+        <div class="sensor-value">
+            <span id="temp-value">{{ temp }}</span> &deg;C
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>Humidity</h3>
+        <div class="sensor-value">
+            <span id="humidity-value">{{ humidity }}</span> %
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>Pressure</h3>
+        <div class="sensor-value">
+            <span id="pressure-value">{{ pressure }}</span> hPa
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>Differential Pressure</h3>
+        <div class="sensor-value">
+            <span id="diff-pressure-value">{{ diff_pressure }}</span> kPa
+        </div>
+    </div>
+</div>
+{% endblock %}
