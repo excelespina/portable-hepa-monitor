@@ -8,6 +8,11 @@ Reads comma-separated sensor values from Arduino via USB serial.
 
 import serial
 import time
+import os
+import matplotlib
+
+# not sure if i need this here
+matplotlib.use("Agg")
 
 SERIAL_PORT = "/dev/ttyACM0"
 BAUD_RATE = 9600
@@ -17,7 +22,7 @@ TIMEOUT = 1
 def connect_serial():
     try:
         ser = serial.Serial(SERIAL_PORT, BAUD_RATE, timeout=TIMEOUT)
-        time.sleep(2)
+        time.sleep(2)  # wait for arduino to reset
         print("Connected to Arduino on", SERIAL_PORT)
         return ser
     except serial.SerialException as e:
@@ -31,12 +36,14 @@ def connect_serial():
 def read_sensors(ser):
     try:
         raw_line = ser.readline()
+        # print("DEBUG: raw data =", raw_line)
         if not raw_line:
             return None
         values = raw_line.decode("utf-8").strip().split(",")
         if len(values) != 4:
             return None
         temp_val = float(values[0])
+        # temperatureValue = float(values[0])  # alternative naming
         return {
             "temp": temp_val,
             "humidity": float(values[1]),
