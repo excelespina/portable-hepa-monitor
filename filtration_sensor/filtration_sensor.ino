@@ -1,44 +1,62 @@
 /*
  * Portable HEPA Air Filtration Monitor
- * Arduino firmware for sensor reading
+ * Arduino firmware for sensor reading and motor control
  * 
  * Author: Excel Espina
- * Date: January 2020
+ * Date: February 2020
  * Class: Senior Design, Dr. Martinez
  * 
  * Reads BME280 temp/humidity/pressure and MPX5010DP differential pressure.
- * Sends data to Raspberry Pi over serial.
+ * Controls DC motor via ESC. Sends data to Raspberry Pi over serial.
  * 
  * Libraries needed:
  * - Adafruit BME280 (v2.0.1)
  * - Adafruit Unified Sensor
  * - Adafruit BusIO
+ * - Servo (built-in)
  */
 
 #include <Wire.h>
 #include <Adafruit_Sensor.h>
 #include <Adafruit_BME280.h>
+#include <Servo.h>
 
-#define BME_ADDR 0x76
-#define PRESSURE_PIN A0
-#define BAUD_RATE 9600
-#define READ_DELAY 500
+#define BME_ADDR        0x76
+#define ESC_PIN         9
+#define PRESSURE_PIN    A0
+#define LED_PIN         13
+#define BAUD_RATE       9600
+#define ESC_MIN         1000
+#define ESC_MAX         2000
+#define ESC_NEUTRAL     1500
+#define READ_DELAY      500
 
 Adafruit_BME280 bme;
+Servo esc;
+
+int motor_speed = 0;
 bool bme_ok = false;
 unsigned long lastReading = 0;
+String inputString = "";
 
 void setup() {
   Serial.begin(BAUD_RATE);
-  pinMode(PRESSURE_PIN, INPUT);
-  Wire.begin();
+  pinMode(LED_PIN, OUTPUT);
+  digitalWrite(LED_PIN, LOW);
   
+  Wire.begin();
   if (!bme.begin(BME_ADDR)) {
-    Serial.println("ERROR: BME280 not found!");
+    Serial.println("ERROR: BME280 not found at 0x76!");
     bme_ok = false;
   } else {
     bme_ok = true;
   }
+  
+  esc.attach(ESC_PIN);
+  esc.writeMicroseconds(ESC_NEUTRAL);
+  
+  digitalWrite(LED_PIN, HIGH);
+  delay(1000);
 }
 
 void loop() {
@@ -52,7 +70,6 @@ void loop() {
     pressure_val = bme.readPressure() / 100.0F;
   }
 
-  // Read MPX5010DP differential pressure
   int rawReading = analogRead(PRESSURE_PIN);
   float voltage = rawReading * (5.0 / 1023.0);
   float pressure_kPa = (voltage / 5.0 - 0.04) / 0.18;
@@ -61,13 +78,37 @@ void loop() {
     pressure_kPa = 0.0;
   }
   
+  checkSerialCommands();
+  
   Serial.print(tempReading);
   Serial.print(",");
   Serial.print(humReading);
   Serial.print(",");
   Serial.print(pressure_val);
   Serial.print(",");
-  Serial.println(pressure_kPa);
+  Serial.print(pressure_kPa);
+  Serial.print(",");
+  Serial.println(0.0);
   
   delay(READ_DELAY);
+}
+
+void checkSerialCommands() {
+  while (Serial.available()) {
+    char inChar = (char)Serial.read();
+    inputString += inChar;
+    if (inChar == '\n') {
+      if (inputString.startsWith("MOTOR:")) {
+        String valueStr = inputString.substring(6);
+        valueStr.trim();
+        int newSpeed = valueStr.toInt();
+        if (newSpeed < 0) newSpeed = 0;
+        if (newSpeed > 100) newSpeed = 100;
+        motor_speed = newSpeed;
+        int esc_val = map(motor_speed, 0, 100, ESC_MIN, ESC_MAX);
+        esc.writeMicroseconds(esc_val);
+      }
+      inputString = "";
+    }
+  }
 }
