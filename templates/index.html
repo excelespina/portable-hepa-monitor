@@ -3,13 +3,15 @@
 {% block content %}
 <h1>Sensor Dashboard</h1>
 
+<!-- TODO: add timestamp display -->
 <p class="last-update">Last update: <span id="last-update">{{ last_update or 'Waiting for data...' }}</span></p>
 
 <div class="card-grid">
     <div class="card">
-        <h3>Temperature</h3>
+      <h3>Temperature</h3>
         <div class="sensor-value">
             <span id="temp-value">{{ temp }}</span> &deg;C
+            <span id="temp-indicator" class="indicator"></span>
         </div>
     </div>
 
@@ -17,6 +19,7 @@
         <h3>Humidity</h3>
         <div class="sensor-value">
             <span id="humidity-value">{{ humidity }}</span> %
+            <span id="humidity-indicator" class="indicator"></span>
         </div>
     </div>
 
@@ -33,5 +36,50 @@
             <span id="diff-pressure-value">{{ diff_pressure }}</span> kPa
         </div>
     </div>
+
+    <div class="card">
+        <h3>Airflow</h3>
+        <div class="sensor-value">
+            <span id="airflow-value">{{ airflow }}</span> m/s
+            <span id="airflow-indicator" class="indicator"></span>
+        </div>
+    </div>
 </div>
+
+<!-- motor control section -->
+<div class="motor-control">
+    <h2>Motor Speed Control</h2>
+    <form id="motor-form" action="/motor" method="POST">
+        <label for="speed-input">Speed (0-100%):</label>
+        <input type="number" id="speed-input" name="speed" min="0" max="100" value="0">
+        <button type="submit">Set Speed</button>
+    </form>
+    <p id="motor-status"></p>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// motor form handler
+(function() {
+    var form = document.getElementById('motor-form');
+    var statusEl = document.getElementById('motor-status');
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        var speed = document.getElementById('speed-input').value;
+        var xhr = new XMLHttpRequest();
+        xhr.open('POST', '/motor', true);
+        xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
+        xhr.onload = function() {
+            if (xhr.status === 200) {
+                var resp = JSON.parse(xhr.responseText);
+                statusEl.textContent = 'Motor speed set to ' + resp.speed + '%';
+            } else {
+                statusEl.textContent = 'Error setting motor speed';
+            }
+        };
+        xhr.send('speed=' + encodeURIComponent(speed));
+    });
+})();
+</script>
 {% endblock %}
