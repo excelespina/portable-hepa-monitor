@@ -30,6 +30,7 @@
 #define ESC_MAX         2000
 #define ESC_NEUTRAL     1500
 #define READ_DELAY      500
+#define AIR_DENSITY     1.225
 
 Adafruit_BME280 bme;
 Servo esc;
@@ -78,6 +79,13 @@ void loop() {
     pressure_kPa = 0.0;
   }
   
+  // Calculate airflow using Bernoulli's equation
+  float diffPressurePa = pressure_kPa * 1000.0;
+  float airflow_velocity = 0.0;
+  if (diffPressurePa > 0.0) {
+    airflow_velocity = sqrt(2.0 * diffPressurePa / AIR_DENSITY);
+  }
+  
   checkSerialCommands();
   
   Serial.print(tempReading);
@@ -88,7 +96,7 @@ void loop() {
   Serial.print(",");
   Serial.print(pressure_kPa);
   Serial.print(",");
-  Serial.println(0.0);
+  Serial.println(airflow_velocity);
   
   delay(READ_DELAY);
 }
