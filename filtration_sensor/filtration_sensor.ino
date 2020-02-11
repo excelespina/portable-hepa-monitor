@@ -48,14 +48,7 @@ void setup() {
   Wire.begin();
   if (!bme.begin(BME_ADDR)) {
     Serial.println("ERROR: BME280 not found at 0x76!");
-    // retry once
-    delay(1000);
-    if (!bme.begin(BME_ADDR)) {
-      Serial.println("ERROR: BME280 still not found, continuing without it...");
-      bme_ok = false;
-    } else {
-      bme_ok = true;
-    }
+    bme_ok = false;
   } else {
     bme_ok = true;
   }
