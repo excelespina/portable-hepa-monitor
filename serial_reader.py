@@ -2,7 +2,7 @@
 serial_reader.py - Read sensor data from Arduino over serial
 
 Author: Excel Espina
-Date: January 2020
+Date: February 2020
 Reads comma-separated sensor values from Arduino via USB serial.
 """
 
@@ -34,13 +34,14 @@ def connect_serial():
 
 
 def read_sensors(ser):
+    """Returns dict with temp, humidity, pressure, diff_pressure, airflow or None."""
     try:
         raw_line = ser.readline()
         # print("DEBUG: raw data =", raw_line)
         if not raw_line:
             return None
         values = raw_line.decode("utf-8").strip().split(",")
-        if len(values) != 4:
+        if len(values) != 5:
             return None
         temp_val = float(values[0])
         # temperatureValue = float(values[0])  # alternative naming
@@ -49,6 +50,7 @@ def read_sensors(ser):
             "humidity": float(values[1]),
             "pressure": float(values[2]),
             "diff_pressure": float(values[3]),
+            "airflow": float(values[4]),
         }
     except serial.SerialException:
         print("ERROR: Serial disconnection")
@@ -68,11 +70,12 @@ def main():
             if data:
                 print(
                     "Temp: {:.1f}C  Humidity: {:.1f}%  Pressure: {:.1f}hPa  "
-                    "DiffP: {:.2f}Pa".format(
+                    "DiffP: {:.2f}Pa  Airflow: {:.2f}m/s".format(
                         data["temp"],
                         data["humidity"],
                         data["pressure"],
                         data["diff_pressure"],
+                        data["airflow"],
                     )
                 )
             else:
