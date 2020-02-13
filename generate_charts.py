@@ -2,8 +2,9 @@
 generate_charts.py - Generate sensor data charts from CSV files
 
 Author: Excel Espina
-Date: January 2020
+Date: February 2020
 Creates time-series charts for temperature, humidity, and pressure data.
+Includes filter efficiency estimation.
 """
 import matplotlib
 matplotlib.use('Agg')  # headless mode for raspberry pi
@@ -14,6 +15,9 @@ from datetime import datetime
 
 DATA_DIR = 'data'
 CHART_DIR = 'static/charts'
+
+# Filter efficiency estimation constants
+CLEAN_FILTER_DP = 0.1  # kPa baseline differential pressure for clean filter
 
 def read_csv_column(filepath, column):
     timestamps, vals = [], []
@@ -26,6 +30,19 @@ def read_csv_column(filepath, column):
     except Exception as e:
         print('Error reading', column, ':', e)
     return timestamps, vals
+
+def estimate_filter_efficiency(dp_values):
+    # rough estimate - higher dp means more clogged
+    if not dp_values:
+        return []
+    efficiency = []
+    for dp in dp_values:
+        if dp <= 0:
+            efficiency.append(99.97)
+        else:
+            eff = max(0, 99.97 - (dp / CLEAN_FILTER_DP) * 10)
+            efficiency.append(eff)
+    return efficiency
 
 def generate_chart(metric, data, filename):
     timestamps, values = data
@@ -42,6 +59,9 @@ def generate_chart(metric, data, filename):
     elif metric == 'differential_pressure':
         ax.plot(timestamps, values, color='green')
         ax.set_ylabel('Differential Pressure (kPa)')
+    elif metric == 'filter_efficiency':
+        ax.plot(timestamps, values, color='orange')
+        ax.set_ylabel('Estimated Efficiency (%)')
     ax.set_xlabel('Time')
     ax.set_title('Sensor Data - ' + str(timestamps[0].date()))
     ax.grid(True)
@@ -66,6 +86,12 @@ def generate_all_charts():
     ts3, pres = read_csv_column(latest, 'diff_pressure')
     for m, d, n in [('temperature', (ts, temp), 'temperature'), ('humidity', (ts2, hum), 'humidity'), ('differential_pressure', (ts3, pres), 'pressure')]:
         p = generate_chart(m, d, n)
+        if p:
+            charts.append(p)
+    # filter efficiency
+    eff = estimate_filter_efficiency(pres)
+    if ts3 and eff:
+        p = generate_chart('filter_efficiency', (ts3, eff), 'efficiency')
         if p:
             charts.append(p)
     # combined overview chart
