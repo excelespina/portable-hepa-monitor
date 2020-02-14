@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Sensor Charts</h2>
+<div class="charts-container">
+    {% if charts %}
+        {% for chart in charts %}
+        <div class="chart-item">
+            <img src="{{ chart }}" alt="sensor chart">
+        </div>
+        {% endfor %}
+    {% else %}
+        <p>no charts yet, need to collect more data first</p>
+    {% endif %}
+</div>
+<!-- TODO: add date range filter for charts -->
+<style>
+.charts-container {
+    max-width: 900px;
+    margin: 20px auto;
+}
+.chart-item {
+    margin: 15px 0;
+    text-align: center;
+}
+.chart-item img {
+    max-width: 100%;
+    border: 1px solid #ddd;
+}
+</style>
+{% endblock %}
