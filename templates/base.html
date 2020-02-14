@@ -3,15 +3,45 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="HEPA Filter Monitoring Dashboard">
     <title>HEPA Filter Monitor</title>
     <link rel="stylesheet" href="/static/style.css">
+    <!-- maybe add favicon later -->
 </head>
 <body>
+    <!-- Navigation -->
+    <nav>
+        <div class="nav-container">
+            <a href="/" class="nav-brand">HEPA Monitor</a>
+            <div class="nav-links">
+                <a href="/">Dashboard</a>
+                <a href="/charts/">Charts</a>
+                <!-- about page not done yet -->
+                <a href="#">About</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash messages area -->
+    {% if message %}
+    <div class="flash-message">
+        {{ message }}
+    </div>
+    {% endif %}
+
+    <!-- Main content -->
     <div class="container">
         {% block content %}{% endblock %}
     </div>
+
+    <!-- Footer -->
     <footer>
-        <p>Portable HEPA Monitor</p>
+        <p>Portable HEPA Monitor &mdash; Built with Flask</p>
+        <p>&copy; 2020 Excel Espina</p>
     </footer>
+
+    <!-- scripts loaded at end of page -->
+    <script src="/static/scripts.js"></script>
+    {% block scripts %}{% endblock %}
 </body>
 </html>
