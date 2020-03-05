@@ -52,6 +52,40 @@ Open a browser and go to `http://<pi-ip>:5000` (replace with your Pi's IP addres
 The dashboard updates every 2 seconds with new sensor readings. You can also control
 the motor speed from the dashboard.
 
+The dashboard shows:
+- Current temperature and humidity
+- Barometric pressure
+- Differential pressure across the filter
+- Estimated airflow velocity
+- Motor speed control
+
+## project structure
+
+```
+.
+├── README.md                    # this file
+├── BLOG_POST.md                 # writeup about the project
+├── requirements.txt             # python dependencies
+├── .gitignore
+├── app.py                       # flask web server, main entry point
+├── serial_reader.py             # reads sensor data from arduino over usb
+├── data_logger.py               # logs readings to daily CSV files
+├── motor_controller.py          # controls motor speed via ESC
+├── generate_charts.py           # creates matplotlib charts from CSV data
+├── filtration_sensor/
+│   └── filtration_sensor.ino    # arduino firmware
+├── templates/
+│   ├── base.html                # base template with nav and footer
+│   └── index.html               # dashboard with live sensor data
+├── static/
+│   ├── style.css                # css for the dashboard
+│   ├── scripts.js               # javascript for polling updates
+│   └── charts/                  # generated chart images (gitignored)
+├── docs/
+│   └── wiring_notes.md          # pin connections and wiring diagram
+└── data/                        # CSV log files (gitignored)
+```
+
 ## How it works
 
 The Arduino reads the BME280 (temp, humidity, pressure) and MPX5010DP (differential
@@ -69,3 +103,7 @@ over the same serial connection, where value is 0-100 percent.
   selection
 - University Sensor Lab for providing the BME280 breakout board and breadboard
 - My lab partner who convinced me not to give up when the I2C wouldn't work
+
+## License
+
+MIT License - see LICENSE file
